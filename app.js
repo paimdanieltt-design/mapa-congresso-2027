@@ -138,10 +138,11 @@ function pintarRosca(ctx, pairs, corDe, x, y, w){
   ctx.textBaseline = "alphabetic"; return Math.max(2*R + 20, hLeg);
 }
 
-async function exportarPng(botao, {titulo, subtitulo, rodape, pintar}){
+async function exportarPng(botao, {titulo, subtitulo, rodape, pintar, preparar}){
   const rotulo = botao.textContent; botao.disabled = true; botao.textContent = "Gerando…";
   try {
     await Promise.all([document.fonts.load(`40px "Bebas Neue"`), document.fonts.load(`24px Poppins`), document.fonts.ready]);
+    if (preparar) await preparar();
     const logo = await carregarImagem("assets/logo.png").catch(() => null);
     const W = 1600, M = 80, cw = W - 2*M, lw = 260, lh = logo ? lw*logo.height/logo.width : 0;
     const site = location.protocol.startsWith("http") ? location.host : "", data = new Date().toLocaleDateString("pt-BR");
@@ -169,6 +170,74 @@ async function exportarPng(botao, {titulo, subtitulo, rodape, pintar}){
   } catch (e) {
     alert("Não foi possível gerar a imagem. Se você abriu o site como arquivo do computador, use o endereço publicado do site.");
   } finally { botao.disabled = false; botao.textContent = rotulo; }
+}
+
+// ---------- Perfil em imagem (mesma identidade dos gráficos: logo, título, rodapé com fonte e data) ----------
+const rgbDe = hex => (hex.match(/[0-9a-f]{2}/gi) || ["99", "a3", "b7"]).slice(0, 3).map(v => parseInt(v, 16));
+const misturar = (hex, outro, k) => { const a = rgbDe(hex), b = rgbDe(outro); return a.map((v, i) => Math.round(v * k + b[i] * (1 - k))).join(","); };
+function fluxoPilulas(ctx, itens, x, y, larg){   // desenha selos em linhas; devolve a altura usada
+  let cx = x, cy = y; const h = 42;
+  ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  for (const {texto, fundo, borda, cor, peso} of itens) {
+    ctx.font = `${peso || 400} 23px ${FT}`; const w = ctx.measureText(texto).width + 36;
+    if (cx + w > x + larg && cx > x) { cx = x; cy += h + 12; }
+    rrect(ctx, cx, cy, w, h, h/2); ctx.fillStyle = fundo; ctx.fill(); ctx.strokeStyle = borda; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = cor; ctx.fillText(texto, cx + 18, cy + h/2 + 1); cx += w + 12;
+  }
+  ctx.textBaseline = "alphabetic"; return cy + h - y;
+}
+function linhasDePalavras(ctx, texto, maxW){
+  const linhas = []; let atual = [];
+  texto.split(/\s+/).filter(Boolean).forEach(p => { const t = [...atual, p].join(" "); if (atual.length && ctx.measureText(t).width > maxW) { linhas.push(atual); atual = [p]; } else atual.push(p); });
+  if (atual.length) linhas.push(atual); return linhas;
+}
+function pintarPerfil(ctx, p, foto, x, y, w){
+  const fw = 360, fh = 450, gap = 56, cx0 = x + fw + gap, cw = w - fw - gap;
+  ctx.save(); rrect(ctx, x, y, fw, fh, 28); ctx.clip();
+  if (foto) { const r = Math.max(fw / foto.width, fh / foto.height), sw = fw / r, sh = fh / r; ctx.drawImage(foto, (foto.width - sw) / 2, (foto.height - sh) / 2, sw, sh, x, y, fw, fh); }
+  else { ctx.fillStyle = "#e8eefc"; ctx.fillRect(x, y, fw, fh); ctx.fillStyle = "#1f4fd8"; ctx.font = `150px ${FD}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(ini(p.nome), x + fw/2, y + fh/2); ctx.textBaseline = "alphabetic"; }
+  ctx.restore();
+
+  const neutro = {fundo: "#ffffff", borda: "#dde2ec", cor: "#5b6478"}, cor = corP(p.partido);
+  const selos = [];
+  if (p.partido || p.uf) selos.push(p.partido ? {texto: [p.partido, p.uf].filter(Boolean).join("/"), fundo: `rgba(${rgbDe(cor).join(",")},0.3)`, borda: `rgba(${rgbDe(cor).join(",")},0.7)`, cor: `rgb(${misturar(cor, "#14192b", 0.5)})`, peso: 600} : {texto: p.uf, ...neutro});
+  selos.push({texto: p.casa, ...neutro});
+  if (p.situacao) selos.push({texto: p.situacao, ...neutro});
+  if (p.eleicao && p.eleicao !== p.situacao) selos.push({texto: p.eleicao, ...neutro});
+  if (!p.revisado) selos.push({texto: "Em revisão", fundo: "#fff4d6", borda: "#f0d890", cor: "#8a5a00"});
+  let cy = y + fluxoPilulas(ctx, selos, cx0, y, cw) + 30;
+
+  const lab = 250, vw = cw - lab;
+  const linha = (rotulo, texto) => { if (!texto) return;
+    ctx.textAlign = "left"; ctx.fillStyle = "#5b6478"; ctx.font = `24px ${FT}`; ctx.fillText(rotulo, cx0, cy + 28);
+    ctx.fillStyle = "#14192b"; ctx.font = `27px ${FT}`; const ls = linhasDePalavras(ctx, texto, vw);
+    ls.forEach((l, i) => ctx.fillText(l.join(" "), cx0 + lab, cy + 28 + i * 38)); cy += Math.max(1, ls.length) * 38 + 14; };
+  linha("Naturalidade", p.naturalidade); linha("Formação", p.formacao); linha("Ocupação", p.ocupacao); linha("Cargos políticos", p.cargos);
+  if ((p.areas || []).length) {
+    ctx.fillStyle = "#5b6478"; ctx.font = `24px ${FT}`; ctx.textAlign = "left"; ctx.fillText("Áreas temáticas", cx0, cy + 28);
+    const hh = fluxoPilulas(ctx, p.areas.map(a => { const h = matizTema(a); return {texto: a, fundo: `hsl(${h}, 65%, 92%)`, borda: `hsl(${h}, 65%, 92%)`, cor: `hsl(${h}, 62%, 24%)`}; }), cx0 + lab, cy, vw);
+    cy += hh + 14;
+  }
+  let ly = y + Math.max(fh, cy - y) + 64;
+  ctx.fillStyle = "#14192b"; ctx.font = `54px ${FD}`; ctx.textAlign = "left"; ctx.fillText("MINIBIOGRAFIA", x, ly + 40);
+  ctx.fillStyle = "#427cad"; for (let i = 0; i < 12; i++) ctx.fillRect(x + i*12, ly + 54, 5, 10);
+  ly += 104; ctx.font = `27px ${FT}`; ctx.fillStyle = "#14192b";
+  (p.minibio || "").split(/\n{2,}/).forEach(par => {
+    const ls = linhasDePalavras(ctx, par, w);
+    ls.forEach((ws, i) => { const ultima = i === ls.length - 1;
+      if (ultima || ws.length === 1) ctx.fillText(ws.join(" "), x, ly);
+      else { const soma = ws.reduce((s, t) => s + ctx.measureText(t).width, 0), esp = (w - soma) / (ws.length - 1); let px = x; ws.forEach(t => { ctx.fillText(t, px, ly); px += ctx.measureText(t).width + esp; }); }
+      ly += 42; });
+    ly += 22;
+  });
+  return ly - y - 22;
+}
+function baixarPerfil(botao, p){
+  let foto = null; const site = location.protocol.startsWith("http") ? `${location.origin}${location.pathname}#/parlamentar/${p.id}` : "";
+  exportarPng(botao, {titulo: p.nome, subtitulo: "Perfil parlamentar · Legislatura 2027–2031",
+    rodape: `Fonte: dados abertos ${p.casa === "Senado Federal" ? "do Senado Federal" : "da Câmara dos Deputados"} e fontes públicas reunidas pelo projeto${site ? `. Fontes completas deste perfil: ${site}` : ". As fontes completas estão no perfil, no site."}`,
+    preparar: async () => { foto = p.foto ? await carregarImagem(p.foto).catch(() => null) : null; },
+    pintar: (ctx, x, y, w) => pintarPerfil(ctx, p, foto, x, y, w)});
 }
 
 const painelCasa = (pairs, rotulo) => `<div class="hemi">${hemiciclo(pairs, rotulo)}${gridPartidos(pairs)}</div>`;
@@ -246,14 +315,16 @@ function ficha(id){
   view.innerHTML = `${cab}
   <div class="ficha">${foto}
   <div><h1>${esc(p.nome)}</h1>${chips}
+    <div style="margin:14px 0 4px"><button class="dl" id="dl_perfil" type="button" title="Baixa este perfil como imagem, com o timbrado do projeto">⬇ Baixar perfil em imagem</button></div>
     <dl>${linha("Naturalidade",esc(p.naturalidade))}${linha("Formação",esc(p.formacao))}${linha("Ocupação",esc(p.ocupacao))}${linha("Cargos políticos",esc(p.cargos))}
     ${linha("Áreas temáticas",(p.areas||[]).map(chipTema).join(""))}
-    ${linha("Página oficial",p.pagina_oficial?link(p.pagina_oficial,"Senado Federal"):"")}
+    ${linha("Página oficial",p.pagina_oficial?link(p.pagina_oficial,p.casa==="Senado Federal"?"Senado Federal":"Câmara dos Deputados"):"")}
     ${linha("Redes",(p.redes||[]).map(r=>link(r.url,esc(r.rotulo))).filter(x=>x!=="—").join(" · "))}</dl>
     <h2>Minibiografia</h2>
     <div class="minibio">${p.minibio.split(/\n{2,}/).map(t=>`<p>${esc(t)}</p>`).join("")}</div>
     <h2>Fontes</h2><ul class="fontes">${(p.fontes||[]).map(f=>`<li>${link(f,esc(f))}</li>`).join("")}</ul>
     ${relacionadas(p)}</div></div>`;
+  $("#dl_perfil").onclick = e => baixarPerfil(e.currentTarget, p);
 }
 
 const S = {casa:"",partido:"",uf:"",situacao:"",ocupacao:"",tema:"",por:"partido",tipo:"barras"};
