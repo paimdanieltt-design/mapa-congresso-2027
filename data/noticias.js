@@ -39,7 +39,7 @@ window.NOTICIAS = [
     "imagem": "https://static.poder360.com.br/uploads/2026/07/Hugo-Motta-Camara-14-jul-2026.jpg",
     "resumo": "PT ainda não se posicionou, enquanto PL quer adiar discussão sobre o comando da Casa.",
     "tags": ["Eleições 2026", "Câmara dos Deputados", "Presidência da Casa"],
-    "parlamentares": ["hugo"]
+    "parlamentares": ["hugo-motta"]
   },
   {
     "titulo": "Alcolumbre conta com 6×1 e traições até no PL para se reeleger; Motta anuncia ‘blocão’",
@@ -49,7 +49,7 @@ window.NOTICIAS = [
     "imagem": "https://images.jota.info/wp-content/uploads/2026/06/54567306321-b4140b4b28-k.jpg",
     "resumo": "PL terá as maiores bancadas a partir de 2027 e busca presidências, mas os atuais presidentes do Legislativo buscam isolar bolsonarismo.",
     "tags": ["Eleições 2026", "Senado Federal", "Presidência da Casa"],
-    "parlamentares": ["davi-alcolumbre", "hugo"]
+    "parlamentares": ["davi-alcolumbre", "hugo-motta"]
   },
   {
     "titulo": "Veja as possíveis lideranças do novo Congresso em 2027",

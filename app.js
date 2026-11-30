@@ -193,8 +193,8 @@ function home(){
     ${painelCasa(completa,"senadores")}
     <p class="nota">Bancada completa: 54 eleitos em 2026 (mandato de 2027 a 2034) + 27 eleitos em 2022 (mandato até 2031).</p></div>
   <div class="card painel"><div class="card-topo"><h2>Câmara dos Deputados</h2>${btnDl("dl_camara")}</div>${painelCasa(R.camara.partidos,"deputados")}
-    <p class="nota">Os 513 eleitos já estão na lista de Parlamentares; os perfis dos deputados estão em produção.</p></div>
-  <h2>Senadores com perfil publicado</h2>
+    <p class="nota">${plural(PRONTOS.filter(p => p.casa === "Câmara dos Deputados").length, "perfil publicado", "perfis publicados")} entre os ${R.camara.total} eleitos; os demais estão em produção. Veja todos em Parlamentares.</p></div>
+  <h2>Parlamentares com perfil publicado</h2>
   <div class="grid2">
     <div class="card"><div class="card-topo"><h3>Renovação entre os eleitos em 2026</h3>${btnDl("dl_renov")}</div>${donut(count(novos,p=>p.situacao))}</div>
     <div class="card"><div class="card-topo"><h3>Áreas temáticas</h3>${btnDl("dl_areas")}</div>${bars(count(PRONTOS,p=>p.areas).slice(0,8), k => corTema(k))}</div>
@@ -204,14 +204,14 @@ function home(){
   const renov = count(novos, p => p.situacao), areasTop = count(PRONTOS, p => p.areas).slice(0,8);
   $("#dl_senado").onclick = e => exportarPng(e.currentTarget, {titulo:"Senado Federal: bancada completa", subtitulo:`${nCompleta} senadores por partido · ${R.senado.eleitos} eleitos em 2026 (mandato de 2027 a 2034) + ${nCompleta - R.senado.eleitos} eleitos em 2022 (mandato até 2031)`, rodape:`Fonte: ${R.fonte}; senadores eleitos em 2022 conforme a planilha do projeto.`, pintar:(ctx,x,y,w) => pintarPainel(ctx, completa, "senadores", x, y, w)});
   $("#dl_camara").onclick = e => exportarPng(e.currentTarget, {titulo:"Câmara dos Deputados: composição eleita em 2026", subtitulo:`${R.camara.total} deputados federais por partido`, rodape:`Fonte: ${R.fonte}`, pintar:(ctx,x,y,w) => pintarPainel(ctx, R.camara.partidos, "deputados", x, y, w)});
-  $("#dl_renov").onclick = e => exportarPng(e.currentTarget, {titulo:"Renovação entre os senadores eleitos em 2026", subtitulo:`${novos.length} senadores eleitos em 2026 com perfil publicado, por situação`, rodape:"Fonte: planilha de perfis do projeto (senadores com perfil pronto).", pintar:(ctx,x,y,w) => pintarRosca(ctx, renov, corFatia, x, y, w)});
-  $("#dl_areas").onclick = e => exportarPng(e.currentTarget, {titulo:"Áreas temáticas dos senadores", subtitulo:`As 8 áreas mais frequentes entre os ${PRONTOS.length} senadores com perfil publicado (um senador pode ter mais de uma área)`, rodape:"Fonte: planilha de perfis do projeto (senadores com perfil pronto).", pintar:(ctx,x,y,w) => pintarBarras(ctx, areasTop, x, y, w, k => corTema(k))});
+  $("#dl_renov").onclick = e => exportarPng(e.currentTarget, {titulo:"Renovação entre os parlamentares eleitos em 2026", subtitulo:`${novos.length} parlamentares eleitos em 2026 com perfil publicado (Câmara e Senado), por situação`, rodape:"Fonte: planilha de perfis do projeto (perfis prontos).", pintar:(ctx,x,y,w) => pintarRosca(ctx, renov, corFatia, x, y, w)});
+  $("#dl_areas").onclick = e => exportarPng(e.currentTarget, {titulo:"Áreas temáticas dos parlamentares", subtitulo:`As 8 áreas mais frequentes entre os ${PRONTOS.length} parlamentares com perfil publicado (um parlamentar pode ter mais de uma área)`, rodape:"Fonte: planilha de perfis do projeto (perfis prontos).", pintar:(ctx,x,y,w) => pintarBarras(ctx, areasTop, x, y, w, k => corTema(k))});
 }
 
 const CASAS = ["Câmara dos Deputados","Senado Federal"];
 const F = {q:"",casa:"",uf:"",partido:"",situacao:"",ocupacao:"",tema:""};
 function lista(){
-  view.innerHTML = `<h1>Parlamentares</h1><p class="lead">Busque por nome ou combine filtros. Os perfis prontos aparecem primeiro. A lista já traz os <b>513 deputados eleitos</b>, mas os perfis deles ainda estão <b>em produção</b>.</p>
+  view.innerHTML = `<h1>Parlamentares</h1><p class="lead">Busque por nome ou combine filtros. Os perfis prontos aparecem primeiro; os que ainda estão sendo feitos aparecem com o selo <b>Em produção</b>.</p>
   <div class="filters">
     <input id="q" type="search" placeholder="Buscar por nome…" value="${esc(F.q)}">
     ${sel("casa",CASAS,"Congresso Nacional",F.casa)}${sel("uf",D.map(p=>p.uf),"UF",F.uf)}${sel("partido",D.map(p=>p.partido),"Partido",F.partido)}${sel("situacao",PRONTOS.map(p=>p.situacao),"Situação",F.situacao)}${sel("ocupacao",PRONTOS.flatMap(p=>p.ocupacoes||[]),"Ocupação",F.ocupacao)}${sel("tema",PRONTOS.flatMap(p=>p.areas),"Tema",F.tema)}
@@ -264,7 +264,7 @@ function estatisticas(){
   const r = PRONTOS.filter(p => (!S.casa||p.casa===S.casa)&&(!S.partido||p.partido===S.partido)&&(!S.uf||p.uf===S.uf)&&(!S.situacao||p.situacao===S.situacao)&&(!S.ocupacao||(p.ocupacoes||[]).includes(S.ocupacao))&&(!S.tema||p.areas.includes(S.tema)));
   const dados = count(r, DIMS[S.por][1]);
   const ativos = FILTROS.some(k=>S[k]);
-  view.innerHTML = `<h1>Estatísticas</h1><p class="lead">Escolha filtros e como dividir os resultados. Exemplo: filtre o PL e divida por Estado. Base: ${PRONTOS.length} senadores com perfil publicado.</p>
+  view.innerHTML = `<h1>Estatísticas</h1><p class="lead">Escolha filtros e como dividir os resultados. Exemplo: filtre o PL e divida por Estado. Base: ${PRONTOS.length} parlamentares com perfil publicado (Câmara e Senado).</p>
   <div class="dim"><b style="font-size:14px">Filtrar</b><div class="filters">
     ${sel("s_casa",CASAS,"Congresso Nacional",S.casa)}${sel("s_partido",PRONTOS.map(p=>p.partido),"Partido",S.partido)}${sel("s_uf",PRONTOS.map(p=>p.uf),"UF",S.uf)}${sel("s_situacao",PRONTOS.map(p=>p.situacao),"Situação",S.situacao)}${sel("s_ocupacao",PRONTOS.flatMap(p=>p.ocupacoes||[]),"Ocupação",S.ocupacao)}${sel("s_tema",PRONTOS.flatMap(p=>p.areas),"Tema",S.tema)}
     <button class="clear${ativos?"":" inativo"}" id="s_clr" type="button">Limpar filtros</button></div>
@@ -277,7 +277,7 @@ function estatisticas(){
     const ROT = {casa:"Casa", partido:"Partido", uf:"UF", situacao:"Situação", ocupacao:"Ocupação", tema:"Tema"};
     const filtros = FILTROS.filter(k => S[k]).map(k => `${ROT[k]}: ${S[k]}`).join(" · ") || "sem filtros";
     exportarPng(e.currentTarget, {titulo:`Parlamentares por ${DIMS[S.por][0].toLowerCase()}`, subtitulo:`${r.length} parlamentares (${filtros})`,
-      rodape:`Fonte: planilha de perfis do projeto (${PRONTOS.length} senadores com perfil publicado).`,
+      rodape:`Fonte: planilha de perfis do projeto (${PRONTOS.length} parlamentares com perfil publicado).`,
       pintar:(ctx,x,y,w) => S.tipo === "rosca" ? pintarRosca(ctx, dados, corDim(S.por) || corFatia, x, y, w) : pintarBarras(ctx, dados.slice(0,20), x, y, w, corDim(S.por))});
   };
   FILTROS.forEach(k => $("#s_"+k).onchange = e => { S[k]=e.target.value; estatisticas(); });

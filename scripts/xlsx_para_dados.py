@@ -48,8 +48,8 @@ PARTICULAS = {"de", "da", "do", "das", "dos", "e", "o", "a"}
 # índice das colunas em cada aba (0 = primeira coluna)
 SENADO = dict(status=1, nome=3, partido=4, uf=5, situacao=6, naturalidade=7, formacao=8, ocupacao=9,
               cargos=10, areas=11, redes=12, foto=13, minibio=14, pagina=15, fontes=16, revisao=17)
-CAMARA = dict(status=1, nome=3, partido=4, uf=5, situacao=6, naturalidade=7, formacao=8, ocupacao=None,
-              cargos=None, areas=9, redes=10, foto=11, minibio=13, pagina=14, fontes=15, revisao=16)
+CAMARA = dict(status=1, nome=2, partido=3, uf=4, situacao=5, naturalidade=6, formacao=7, ocupacao=8,
+              cargos=9, areas=10, redes=11, foto=12, minibio=13, pagina=14, fontes=15, revisao=16)
 
 
 def sem_acento(s):
@@ -84,7 +84,7 @@ def situacao(v):
     t = texto(v)
     if t.lower().startswith("eleito em 2022"):
         return "Eleito em 2022"
-    return {"Novata": "Novato"}.get(t, t)
+    return {"Novata": "Novato", "Reeleita": "Reeleito", "Retornou": "Retorno", "Retornada": "Retorno"}.get(t, t)
 
 
 def limpar_url(u):
@@ -126,31 +126,40 @@ def areas(v):
     return saida
 
 
-# filtro "Ocupação": cada ocupação citada na planilha vira uma opção. Células com mais de uma
-# ocupação ("Advogada; Pecuarista", "Médico e Jornalista") são separadas, e o feminino vira masculino
-# ("Advogada" -> "Advogado") para a mesma ocupação não aparecer duas vezes.
-FEMININO = {"advogada": "advogado", "empresária": "empresário", "médica": "médico", "professora": "professor",
-            "enfermeira": "enfermeiro", "engenheira": "engenheiro", "psicóloga": "psicólogo",
-            "publicitária": "publicitário", "pedagoga": "pedagogo", "comerciante": "comerciante"}
+# filtro "Ocupação": a planilha tem centenas de textos livres (feminino/masculino, frases, várias ocupações por célula).
+# Cada texto é classificado em categorias pelos trechos abaixo (sem acento, minúsculas); um parlamentar pode ter mais de uma.
+# O texto original continua inteiro na ficha ("ocupacao").
+CATEGORIAS_OCUPACAO = [
+    ("Advogado e carreiras jurídicas", ("advog", "promotor", "defensor", "juiz", "procurador", "jurista", "magistrad")),
+    ("Médico", ("medic", "oncolog", "oftalmolog", "geriatr", "dermatolog", "cardiolog", "pediatr", "ortoped", "psiquiatr", "ginecolog", "anestesi", "urolog", "neurolog")),
+    ("Outras áreas da saúde", ("enfermeir", "psicolog", "veterin", "farmac", "odont", "dentist", "fisioter", "nutricion", "fonoaudi", "sanitar", "biomedic", "terapeut")),
+    ("Empresário e comerciante", ("empresar", "comerci", "empreended", "lojista", "industrial", "proprietari", "ramo", "prestacao de servicos")),
+    ("Agropecuária", ("agricult", "pecuar", "agropecuar", "produtor rural", "produtor agro", "fazendeir", "agronom", "agroneg", "rural")),
+    ("Professor e educação", ("professor", "pedagog", "educador", "docente", "cursinho", "instrutor", "reitor")),
+    ("Engenheiro e arquiteto", ("engenheir", "arquitet")),
+    ("Administrador e gestor", ("administrador", "gestor", "gestao")),
+    ("Economista, contador e auditor", ("economista", "contador", "contabil", "auditor")),
+    ("Comunicação e mídia", ("jornalist", "radialist", "comunicador", "publicit", "influenc", "redator", "locutor", "apresentador", "escritor", "blogueir", "youtuber")),
+    ("Segurança e Forças Armadas", ("policial", "delegad", "militar", "bombeiro", "general", "tenente", "capitao", "sargento", "forcas armadas", "policia", "penitenciar", "guarda municipal")),
+    ("Servidor público", ("servidor", "empregado publico", "funcionario publico")),
+    ("Político", ("politic", "vereador", "deputado", "prefeito", "senador", "dirigente partidari", "governador", "parlamentar")),
+    ("Líder religioso", ("pastor", "bispo", "padre", "missionari", "evangelic", "religios", "sacerdote", "apostol")),
+    ("Sindicalista e movimentos sociais", ("sindic", "ativista", "militante", "lider comunitari")),
+    ("Tecnologia", ("analista de sistemas", "computa", "tecnologia", "programador", "desenvolvedor", "informatica")),
+    ("Setor financeiro", ("bancari", "financeiro", "investimento")),
+    ("Esporte, arte e cultura", ("atleta", "ator", "atriz", "music", "cantor", "humorista", "artista", "esport", "cineasta", "cultural")),
+    ("Ciência e pesquisa", ("cientista", "historiador", "geograf", "sociolog", "filosof", "pesquisador", "internacionalista", "biolog", "antropolog")),
+    ("Assistência social", ("assistente social", "assistencia social", "voluntari")),
+    ("Estudante", ("estudante", "bolsista", "estagiari")),
+]
 
 
-def lista_ocupacoes(v):
-    saida = []
-    t = re.sub(r"\s+e\s*\n\s*", " e ", texto(v))  # "Engenheiro e\nEmpreendedor"
-    for juntos in ("eletrônica e telecomunicações",):  # ocupações que contêm " e " e não devem ser separadas
-        t = t.replace(juntos, juntos.replace(" e ", "\u00a0e\u00a0"))
-    for parte in re.split(r"[;\n]| e ", t):
-        parte = parte.replace("\u00a0", " ")
-        parte = parte.strip(" .,")
-        if not parte:
-            continue
-        palavras = parte.split(" ")
-        palavras[0] = FEMININO.get(palavras[0].lower(), palavras[0])
-        parte = " ".join(palavras)
-        parte = parte[:1].upper() + parte[1:]
-        if parte.lower() not in [o.lower() for o in saida]:
-            saida.append(parte)
-    return saida
+def categorias_ocupacao(v):
+    t = sem_acento(texto(v)).lower().replace("cientista politico", "cientista")
+    if not t or "nao identificada" in t:
+        return []
+    achadas = [rot for rot, trechos in CATEGORIAS_OCUPACAO if any(x in t for x in trechos)]
+    return achadas or ["Outras ocupações"]
 
 
 def id_drive(u):
@@ -235,7 +244,7 @@ def ler_aba(ws, cols, casa, eleicao_padrao, vistos, manifesto, baixar):
     eleicao, perfis = eleicao_padrao, []
     for r in ws.iter_rows(min_row=2, values_only=True):
         r = list(r) + [None] * 20
-        if not r[3] and r[0] and str(r[0]).upper().startswith("ELEITOS"):
+        if not r[cols["nome"]] and r[0] and str(r[0]).upper().startswith("ELEITOS"):
             eleicao = "Eleito em 2022" if "2022" in str(r[0]) else "Eleito em 2026"
             continue
         nome = nome_proprio(r[cols["nome"]])
@@ -262,7 +271,7 @@ def ler_aba(ws, cols, casa, eleicao_padrao, vistos, manifesto, baixar):
                 "situacao": situacao(c(r, "situacao")), "naturalidade": texto(c(r, "naturalidade")),
                 "formacao": texto(c(r, "formacao")), "ocupacao": texto(c(r, "ocupacao")),
                 "cargos": texto(c(r, "cargos")), "areas": areas(c(r, "areas")),
-                "ocupacoes": lista_ocupacoes(c(r, "ocupacao")),
+                "ocupacoes": categorias_ocupacao(c(r, "ocupacao")),
                 "redes": [{"rotulo": rotulo_rede(u), "url": u} for u in urls(c(r, "redes"))],
                 "foto": f"assets/fotos/{pid}.jpg" if foto.exists() else "",
                 "minibio": re.sub(r"\n{3,}", "\n\n", texto(c(r, "minibio"))),
