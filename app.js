@@ -138,7 +138,7 @@ function pintarRosca(ctx, pairs, corDe, x, y, w){
   ctx.textBaseline = "alphabetic"; return Math.max(2*R + 20, hLeg);
 }
 
-async function exportarPng(botao, {titulo, subtitulo, rodape, pintar, preparar}){
+async function exportarPng(botao, {titulo, subtitulo, rodape, pintar, preparar, formato}){
   const rotulo = botao.textContent; botao.disabled = true; botao.textContent = "Gerando…";
   try {
     await Promise.all([document.fonts.load(`40px "Bebas Neue"`), document.fonts.load(`24px Poppins`), document.fonts.ready]);
@@ -163,13 +163,37 @@ async function exportarPng(botao, {titulo, subtitulo, rodape, pintar, preparar})
     ctx.fillStyle = "#dde2ec"; ctx.fillRect(M, yRod - 24, cw, 2);
     ctx.fillStyle = "#5b6478"; ctx.font = `22px ${FT}`; ctx.textAlign = "left"; linhasRod.forEach((l,i) => ctx.fillText(l, M, yRod + 14 + i*32));
     ctx.fillStyle = "#14192b"; ctx.font = `600 22px ${FT}`; ctx.fillText(`Mapa do Congresso${site ? " · " + site : ""} · gerado em ${data}`, M, yRod + 30 + linhasRod.length*32);
-    const blob = await new Promise((ok, erro) => c.toBlob(b => b ? ok(b) : erro(new Error("sem imagem")), "image/png"));
+    const pdf = formato === "pdf";
+    let blob = await new Promise((ok, erro) => c.toBlob(b => b ? ok(b) : erro(new Error("sem imagem")), pdf ? "image/jpeg" : "image/png", 0.93));
+    if (pdf) blob = new Blob([montarPdf(new Uint8Array(await blob.arrayBuffer()), c.width, c.height, titulo)], {type: "application/pdf"});
     const nome = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `mapa-do-congresso-${nome}.png`;
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `mapa-do-congresso-${nome}.${pdf ? "pdf" : "png"}`;
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
   } catch (e) {
     alert("Não foi possível gerar a imagem. Se você abriu o site como arquivo do computador, use o endereço publicado do site.");
   } finally { botao.disabled = false; botao.textContent = rotulo; }
+}
+
+// PDF de uma página montado à mão: a imagem gerada vai dentro de um PDF (largura A4; páginas mais altas que o A4 quando o conteúdo é longo,
+// para não cortar texto). Tudo no navegador, sem biblioteca externa. O texto fica como imagem (não é selecionável).
+function montarPdf(jpeg, w, h, titulo){
+  const enc = new TextEncoder(), partes = [], offs = []; let pos = 0;
+  const add = d => { const b = typeof d === "string" ? enc.encode(d) : d; partes.push(b); pos += b.length; };
+  const obj = (n, corpo, fluxo) => { offs[n] = pos; add(`${n} 0 obj\n${corpo}\n`); if (fluxo) { add("stream\n"); add(fluxo); add("\nendstream\n"); } add("endobj\n"); };
+  const pw = 595.28, dh = pw * h / w, ph = Math.max(841.89, dh), f = n => n.toFixed(2);
+  const conteudo = enc.encode(`q ${f(pw)} 0 0 ${f(dh)} 0 ${f(ph - dh)} cm /Im0 Do Q`);
+  const ascii = String(titulo).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "");
+  add("%PDF-1.4\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pw)} ${f(ph)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>`, jpeg);
+  obj(5, `<< /Length ${conteudo.length} >>`, conteudo);
+  obj(6, `<< /Title (${ascii}) /Creator (Mapa do Congresso) >>`);
+  const xref = pos;
+  add(`xref\n0 7\n0000000000 65535 f \n${[1,2,3,4,5,6].map(n => String(offs[n]).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const saida = new Uint8Array(pos); let o = 0; partes.forEach(p => { saida.set(p, o); o += p.length; });
+  return saida;
 }
 
 // ---------- Perfil em imagem (mesma identidade dos gráficos: logo, título, rodapé com fonte e data) ----------
@@ -232,9 +256,9 @@ function pintarPerfil(ctx, p, foto, x, y, w){
   });
   return ly - y - 22;
 }
-function baixarPerfil(botao, p){
+function baixarPerfil(botao, p, formato){
   let foto = null; const site = location.protocol.startsWith("http") ? `${location.origin}${location.pathname}#/parlamentar/${p.id}` : "";
-  exportarPng(botao, {titulo: p.nome, subtitulo: "Perfil parlamentar · Legislatura 2027–2031",
+  exportarPng(botao, {formato, titulo: p.nome, subtitulo: "Perfil parlamentar · Legislatura 2027–2031",
     rodape: `Fonte: dados abertos ${p.casa === "Senado Federal" ? "do Senado Federal" : "da Câmara dos Deputados"} e fontes públicas reunidas pelo projeto${site ? `. Fontes completas deste perfil: ${site}` : ". As fontes completas estão no perfil, no site."}`,
     preparar: async () => { foto = p.foto ? await carregarImagem(p.foto).catch(() => null) : null; },
     pintar: (ctx, x, y, w) => pintarPerfil(ctx, p, foto, x, y, w)});
@@ -315,7 +339,7 @@ function ficha(id){
   view.innerHTML = `${cab}
   <div class="ficha">${foto}
   <div><h1>${esc(p.nome)}</h1>${chips}
-    <div style="margin:14px 0 4px"><button class="dl" id="dl_perfil" type="button" title="Baixa este perfil como imagem, com o timbrado do projeto">⬇ Baixar perfil em imagem</button></div>
+    <div style="margin:14px 0 4px"><button class="dl" id="dl_perfil" type="button" title="Baixa este perfil como imagem (PNG), com o timbrado do projeto">⬇ Baixar perfil em imagem</button> <button class="dl" id="dl_perfil_pdf" type="button" title="Baixa este perfil em PDF, com o timbrado do projeto">⬇ Baixar perfil em PDF</button></div>
     <dl>${linha("Naturalidade",esc(p.naturalidade))}${linha("Formação",esc(p.formacao))}${linha("Ocupação",esc(p.ocupacao))}${linha("Cargos políticos",esc(p.cargos))}
     ${linha("Áreas temáticas",(p.areas||[]).map(chipTema).join(""))}
     ${linha("Página oficial",p.pagina_oficial?link(p.pagina_oficial,p.casa==="Senado Federal"?"Senado Federal":"Câmara dos Deputados"):"")}
@@ -324,7 +348,8 @@ function ficha(id){
     <div class="minibio">${p.minibio.split(/\n{2,}/).map(t=>`<p>${esc(t)}</p>`).join("")}</div>
     <h2>Fontes</h2><ul class="fontes">${(p.fontes||[]).map(f=>`<li>${link(f,esc(f))}</li>`).join("")}</ul>
     ${relacionadas(p)}</div></div>`;
-  $("#dl_perfil").onclick = e => baixarPerfil(e.currentTarget, p);
+  $("#dl_perfil").onclick = e => baixarPerfil(e.currentTarget, p, "png");
+  $("#dl_perfil_pdf").onclick = e => baixarPerfil(e.currentTarget, p, "pdf");
 }
 
 const S = {casa:"",partido:"",uf:"",situacao:"",ocupacao:"",tema:"",por:"partido",tipo:"barras"};
