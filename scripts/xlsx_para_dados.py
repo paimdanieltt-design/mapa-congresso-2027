@@ -218,6 +218,44 @@ def achar_na_api(nome, idx):
     return exatos[0] if len({i["CodigoParlamentar"] for i in exatos}) == 1 else None
 
 
+def indice_api_camara():
+    """Deputados em exercício na API de dados abertos da Câmara (nome, UF, foto oficial)."""
+    idx, pagina = [], 1
+    while True:
+        url = f"https://dadosabertos.camara.leg.br/api/v2/deputados?itens=100&pagina={pagina}"
+        try:
+            req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+            ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE") or None)
+            dados = json.loads(urllib.request.urlopen(req, timeout=60, context=ctx).read())["dados"]
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! API da Câmara indisponível: {e}", file=sys.stderr)
+            return idx
+        idx += dados
+        if len(dados) < 100:
+            return idx
+        pagina += 1
+
+
+def fotos_da_camara(perfis, manifesto):
+    """Para deputados sem foto (link do Drive ausente ou inacessível), tenta a foto oficial na API da Câmara."""
+    faltam = [p for p in perfis if p["casa"].startswith("C") and not (PASTA_FOTOS / f"{p['id']}.jpg").exists()]
+    if not faltam:
+        return
+    idx = indice_api_camara()
+    for p in faltam:
+        n, uf = norm(p["nome"]), p["uf"]
+        cand = [d for d in idx if d["siglaUf"] == uf and norm(d["nome"]) == n]
+        if not cand:  # todas as palavras do nome da planilha aparecem no nome da API (ex.: "Lindbergh" -> "Lindbergh Farias")
+            palavras = set(n.split())
+            cand = [d for d in idx if d["siglaUf"] == uf and palavras <= set(norm(d["nome"]).split())]
+        if len({d["id"] for d in cand}) != 1:
+            print(f"  - {p['nome']} ({uf}): sem foto oficial" + ("" if not cand else " (nome ambíguo)"))
+            continue
+        print("  foto da Câmara:", p["nome"])
+        if salvar_foto(cand[0]["urlFoto"], PASTA_FOTOS / f"{p['id']}.jpg"):
+            manifesto[p["id"]] = f"camara:{cand[0]['id']}"
+
+
 def fotos_do_senado(perfis, manifesto):
     """Para senadores sem foto local, tenta a foto oficial na API do Senado."""
     faltam = [p for p in perfis if p["casa"] == "Senado Federal" and not (PASTA_FOTOS / f"{p['id']}.jpg").exists()]
@@ -298,8 +336,9 @@ def main():
 
     if args.fotos:
         fotos_do_senado(perfis, manifesto)
+        fotos_da_camara(perfis, manifesto)
         for p in perfis:
-            if (PASTA_FOTOS / f"{p['id']}.jpg").exists() and not p.get("foto") and p["casa"] == "Senado Federal":
+            if (PASTA_FOTOS / f"{p['id']}.jpg").exists() and not p.get("foto"):
                 p["foto"] = f"assets/fotos/{p['id']}.jpg"
 
     if args.fotos:  # apaga fotos de quem saiu da planilha
