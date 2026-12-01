@@ -426,74 +426,186 @@ const sobre = () => view.innerHTML = `<h1>Sobre e metodologia</h1>
 const N_SENADO = 81;
 const quorum = n => ({ absoluta: Math.floor(n/2) + 1, tresQuintos: Math.ceil(n*3/5), doisTercos: Math.ceil(n*2/3), umTerco: Math.ceil(n/3) });
 const PASSOS = [
-  ["Iniciativa", "Alguém apresenta o projeto. Podem propor: deputados e senadores (individualmente ou por comissão), o Presidente da República, o STF, os tribunais superiores, o Procurador-Geral da República e os cidadãos (iniciativa popular, com assinaturas de 1% do eleitorado nacional distribuídas em pelo menos cinco estados). Alguns temas só podem ser propostos pelo Presidente, como a criação de cargos no serviço público federal."],
+  ["Iniciativa", "Alguém apresenta o projeto. Podem propor: deputados e senadores (individualmente ou por comissão), o Presidente da República, o STF, os tribunais superiores, o Procurador-Geral da República e os cidadãos (iniciativa popular, com assinaturas de 1% do eleitorado nacional distribuídas em pelo menos cinco estados). Alguns temas só podem ser propostos pelo Presidente, como a criação de cargos no serviço público federal. Todo projeto vem com uma <b>justificativa</b> (ou, no caso do Executivo, uma exposição de motivos) que explica o problema e a solução proposta."],
   ["Casa iniciadora", "Projetos do Presidente, do Judiciário e de iniciativa popular começam na Câmara dos Deputados. Os de deputados começam na Câmara e os de senadores, no Senado. A Casa onde o projeto começa é a <b>iniciadora</b>."],
-  ["Comissões", "O projeto vai para comissões temáticas (saúde, educação, economia etc.) e para a Comissão de Constituição e Justiça (CCJ), que confere se ele respeita a Constituição. Um <b>relator</b> escreve o parecer e as comissões podem propor emendas. Em alguns casos, as comissões decidem sozinhas (caráter conclusivo na Câmara; decisão terminativa no Senado), a menos que haja recurso para levar o tema ao plenário."],
+  ["Comissões", "O projeto é distribuído às comissões temáticas (saúde, educação, economia etc.). Na Câmara, a Comissão de Constituição e Justiça e de Cidadania (CCJC) confere se ele respeita a Constituição. Um <b>relator</b> escreve o parecer e as comissões podem propor emendas. Em alguns casos, as comissões decidem sozinhas (caráter conclusivo na Câmara; decisão terminativa no Senado), a menos que haja recurso para levar o tema ao plenário."],
   ["Plenário", "Todos os parlamentares da Casa debatem e votam. O presidente da Casa, ouvidos os líderes dos partidos, define a <b>pauta</b>, ou seja, o que será votado e quando. A aprovação exige a maioria necessária para aquele tipo de norma (veja a tabela abaixo)."],
-  ["Casa revisora", "O projeto segue para a outra Casa, que repete o caminho (comissões e plenário). Se for aprovado sem mudanças, vai à sanção. Se for alterado, volta à Casa iniciadora, que decide se aceita ou não as mudanças e tem a palavra final sobre o texto. Se a Casa revisora rejeitar o projeto, ele é arquivado."],
+  ["Casa revisora", "O projeto segue para a outra Casa, que repete o caminho (comissões e plenário). Se for aprovado sem mudanças, vai à sanção. Se for alterado, volta à Casa iniciadora, que decide se aceita ou não as mudanças e tem a palavra final sobre o texto. O Congresso também pode rejeitar a proposta em qualquer etapa."],
   ["Sanção ou veto", "O Presidente da República tem 15 dias úteis para <b>sancionar</b> (concordar) ou <b>vetar</b> (discordar), no todo ou em parte, por considerar o texto inconstitucional ou contrário ao interesse público. Se não responder no prazo, há sanção tácita."],
   ["Análise do veto", "Se houve veto, deputados e senadores se reúnem em sessão conjunta e têm 30 dias para analisá-lo. Para derrubar o veto é preciso a maioria absoluta das duas Casas: __VETO__. Se o veto é mantido, vale a decisão do Presidente sobre aquele trecho."],
   ["Promulgação e publicação", "A lei é promulgada e publicada no Diário Oficial da União. Só depois da publicação ela passa a valer."]
 ];
 const TIPOS_NORMA = [
   ["Emenda à Constituição (PEC)", "Altera o texto da Constituição (não pode abolir as cláusulas pétreas, como os direitos e garantias individuais).", "1/3 dos deputados ou dos senadores, Presidente da República ou mais da metade das Assembleias Legislativas.", "Dois turnos em cada Casa, com 3/5 dos votos: __TRES5__.", "Não. É promulgada pelas Mesas da Câmara e do Senado."],
-  ["Lei complementar", "Regulamenta temas que a Constituição manda tratar por esse tipo de lei (por exemplo, normas gerais de direito tributário).", "Deputados, senadores, Presidente, STF, tribunais superiores, PGR e iniciativa popular.", "Maioria absoluta em cada Casa: __ABS__.", "Sim."],
-  ["Lei ordinária", "É a regra geral para os temas do dia a dia: criar benefícios, definir crimes e penas, instituir programas.", "Mesmos autores da lei complementar.", "Maioria simples: a maioria dos presentes, desde que presente a maioria dos membros da Casa.", "Sim."],
-  ["Medida provisória (MP)", "Ato do Presidente, com força de lei, para casos de relevância e urgência.", "Presidente da República.", "Vale desde a edição por 60 dias, prorrogáveis por mais 60. Precisa ser aprovada pela Câmara e pelo Senado nesse prazo, senão perde a eficácia.", "Já nasce em vigor. Se o Congresso aprovar mudanças, o texto vai à sanção."],
+  ["Lei complementar (PLP)", "Regulamenta temas que a Constituição manda tratar por esse tipo de lei (por exemplo, normas gerais de direito tributário).", "Deputados, senadores, Presidente, STF, tribunais superiores, PGR e iniciativa popular.", "Maioria absoluta em cada Casa: __ABS__.", "Sim."],
+  ["Lei ordinária (PL)", "É a regra geral para os temas do dia a dia: criar benefícios, definir crimes e penas, instituir programas.", "Mesmos autores da lei complementar.", "Maioria simples: a maioria dos presentes, desde que presente a maioria dos membros da Casa.", "Sim."],
+  ["Medida provisória (MPV)", "Ato do Presidente, com força de lei, para casos de relevância e urgência.", "Presidente da República.", "Vale desde a edição por 60 dias, prorrogáveis por mais 60. Precisa ser aprovada pela Câmara e pelo Senado nesse prazo, senão perde a eficácia.", "Já nasce em vigor. Se o Congresso aprovar mudanças, o texto vai à sanção."],
   ["Lei delegada", "Elaborada pelo Presidente, depois que o Congresso autoriza por resolução e define os limites.", "Presidente da República.", "O Congresso aprova a delegação por resolução.", "Não se aplica."],
-  ["Decreto legislativo", "Temas de competência exclusiva do Congresso, como aprovar tratados internacionais ou sustar atos do Executivo que extrapolem seus poderes.", "Deputados, senadores e comissões.", "Maioria simples, em regra.", "Não. É promulgado pelo Presidente do Congresso."],
-  ["Resolução", "Assuntos internos de cada Casa ou do Congresso, como regimentos e organização administrativa.", "Deputados, senadores e Mesas.", "Maioria simples, em regra.", "Não."]
+  ["Decreto legislativo (PDL)", "Temas de competência exclusiva do Congresso, como aprovar tratados internacionais ou sustar atos do Executivo que extrapolem seu poder de regulamentar.", "Deputados, senadores e comissões.", "Maioria simples, em regra.", "Não. É promulgado pelo Presidente do Congresso."],
+  ["Resolução (PR)", "Assuntos internos de cada Casa ou do Congresso, como regimentos e questões administrativas.", "Deputados, senadores e Mesas.", "Maioria simples, em regra.", "Não."]
 ];
 const GLOSSARIO = [
+  ["Apensamento", "Tramitação conjunta de proposições que tratam de matérias idênticas ou relacionadas."],
   ["Bancada e bloco", "Bancada é o conjunto de parlamentares de um mesmo partido, de um estado ou de um tema (como a bancada ruralista). Bloco é a união de partidos para atuar juntos na votação e na divisão de cargos."],
-  ["Comissão", "Grupo menor de parlamentares que analisa os projetos por tema antes do plenário. Podem ser permanentes (como a CCJ) ou temporárias (como as CPIs)."],
-  ["CPI (Comissão Parlamentar de Inquérito)", "Comissão temporária que investiga um fato determinado, por prazo certo. Para ser criada, precisa do pedido de 1/3 dos membros da Casa."],
+  ["Colégio de Líderes", "Reunião dos líderes dos partidos e blocos que negocia prioridades e ajuda a definir a pauta. Na Câmara é formalizado no regimento; no Senado, há reuniões de líderes, mas o presidente tem a prerrogativa de organizar a pauta."],
+  ["Comissão", "Grupo menor de parlamentares que analisa os projetos por tema antes do plenário. Podem ser permanentes (como a CCJ), temporárias (como as CPIs) ou mistas."],
+  ["CPI (Comissão Parlamentar de Inquérito)", "Comissão temporária que investiga um fato determinado, por prazo certo. Para ser criada, precisa do pedido de 1/3 dos membros da Casa. Não condena ninguém, mas pode convocar pessoas e requisitar documentos, e seus relatórios são encaminhados aos órgãos de controle."],
+  ["Destaque", "Instrumento que separa trechos ou emendas de uma proposição para votação específica. Permite concordar com o projeto em geral e discordar de pontos determinados."],
   ["Emenda", "Proposta de alteração em um projeto que já está em discussão. Pode acrescentar, retirar ou modificar trechos."],
   ["Legislatura", "Período de quatro anos entre uma eleição e outra para o Congresso. A próxima, de 2027 a 2031, é a 58ª legislatura."],
   ["Maioria absoluta e maioria simples", "Maioria absoluta é mais da metade de todos os membros da Casa, estejam presentes ou não. Maioria simples é mais da metade dos presentes na votação, desde que haja quórum para votar."],
+  ["Obstrução", "Estratégia regimental de parlamentares ou partidos para atrasar ou impedir uma votação, por exemplo afetando o quórum. Não é o mesmo que votar contra."],
+  ["Orientação de bancada", "Indicação do líder do partido sobre como a bancada deve votar."],
   ["Pauta", "A lista do que será discutido e votado. Quem decide é o presidente da Casa, em conversa com os líderes dos partidos."],
+  ["Pedido de vista", "Solicitação de prazo para examinar uma matéria antes de ela ser votada em comissão."],
   ["Plenário", "Reunião de todos os parlamentares de uma Casa, onde ocorrem os debates e as votações finais."],
   ["Promulgação", "Ato que declara que a lei existe e deve ser cumprida. É seguida pela publicação no Diário Oficial."],
+  ["Questão de ordem", "Pedido ao presidente da Casa ou da comissão para esclarecer a interpretação ou a aplicação do regimento, indicando o artigo em dúvida."],
   ["Quórum", "Número mínimo de parlamentares necessário para abrir uma sessão ou para aprovar determinada matéria."],
-  ["Relator", "Parlamentar escolhido para estudar um projeto e escrever o parecer que orienta a votação."],
+  ["Relator", "Parlamentar escolhido para estudar um projeto e escrever o parecer que orienta a votação. É quem enquadra o tema e pode propor rejeitar, aprovar com ajustes ou substituir o texto."],
   ["Sanção e veto", "A sanção é a concordância do Presidente com o projeto aprovado pelo Congresso. O veto é a discordância, total ou parcial."],
   ["Sessão legislativa", "Período anual de trabalho do Congresso: de 2 de fevereiro a 17 de julho e de 1º de agosto a 22 de dezembro."],
-  ["Urgência", "Regime que acelera a votação de um projeto. O Presidente pode pedir urgência para projetos seus: Câmara e Senado têm 45 dias cada, e depois disso a pauta da Casa fica trancada."]
+  ["Substitutivo", "Emenda que altera o texto como um todo, substituindo-o."],
+  ["Urgência", "Regime que acelera a votação de um projeto. O Presidente pode pedir urgência para projetos seus: Câmara e Senado têm 45 dias cada, e depois disso a pauta da Casa fica trancada."],
+  ["Voto em separado", "Manifestação escrita de um integrante da comissão com entendimento próprio sobre a matéria."]
 ];
+
+const tabela = (cab, linhas, min) => `<div class="tbl-wrap"><table class="tbl"${min ? ` style="min-width:${min}px"` : ""}><thead><tr>${cab.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${linhas.map(l => `<tr>${l.map((x, i) => `<${i ? "td" : "th scope=\"row\""}>${x}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const cartoes = itens => `<div class="mini-grid">${itens.map(([t, x, cl]) => `<div class="mini ${cl || ""}"><h4>${t}</h4><p>${x}</p></div>`).join("")}</div>`;
+const MODULOS = [["01", "Fundamentos da política"], ["02", "Comissões parlamentares"], ["03", "Funcionamento do Plenário"], ["04", "O caminho das leis"], ["05", "Instrumentos regimentais"], ["06", "Votações no Congresso"]];
 
 const processo = () => {
   const c = quorum(R.camara.total), s = quorum(N_SENADO);
   const par = (k, ca, se) => `<b>${ca[k]} deputados e ${se[k]} senadores</b>`;
   const sub = t => t.replace("__VETO__", par("absoluta", c, s)).replace("__TRES5__", par("tresQuintos", c, s)).replace("__ABS__", par("absoluta", c, s));
+  const barras = (casa, q, tot, cor) => `<h4 class="bars-t">${casa} <span>${tot} membros</span></h4>${[["Maioria absoluta", "absoluta"], ["Três quintos", "tresQuintos"], ["Dois terços", "doisTercos"]].map(([t, k]) =>
+    `<div class="bar-l"><span>${t}</span><b>${q[k]} votos</b></div><div class="bar-f"><i style="width:${(q[k] / tot * 100).toFixed(1)}%;background:${cor}"></i></div>`).join("")}`;
+  const sec = (n, t, corpo) => `<section class="modulo" id="mod-${n}"><h2><span class="mod-n">Módulo ${n}</span>${t}</h2>${corpo}</section>`;
+  const nota = (t) => `<div class="destaque">${t}</div>`;
   view.innerHTML = `<h1>Processo legislativo</h1>
-  <p class="lead">Como uma ideia vira lei no Brasil, quem decide em cada etapa e quantos votos são necessários. Um guia simples para acompanhar o trabalho de deputados e senadores.</p>
+  <p class="lead">Compreender o funcionamento das instituições é fundamental para exercer a cidadania. Mais do que conhecer os representantes eleitos, é importante entender como as leis são feitas, como se organizam os Poderes e de que maneira as decisões políticas são tomadas. Aqui você encontra a estrutura política brasileira, o funcionamento do Congresso Nacional e os principais instrumentos usados pelos parlamentares.</p>
+  <div class="mods">${MODULOS.map(([n, t]) => `<button type="button" class="mod-card" data-mod="${n}"><small>Módulo ${n}</small><b>${t}</b></button>`).join("")}</div>
 
-  <h2>Como o Congresso é organizado</h2>
-  <p class="texto-proc">O Poder Legislativo federal é exercido pelo <b>Congresso Nacional</b>, formado por duas Casas que trabalham juntas: a Câmara dos Deputados e o Senado Federal. Elas têm três funções principais: <b>fazer leis</b> (inclusive mudar a Constituição), <b>fiscalizar o Executivo</b> e <b>representar a sociedade</b>.</p>
+  ${sec("01", "Fundamentos da política", `
+  <h3 class="sub">1.1. O que é política?</h3>
+  <p class="texto-proc">A política é o conjunto de práticas, relações e processos pelos quais uma sociedade organiza a vida coletiva, administra conflitos e toma decisões que afetam a população. Ao contrário do que muitas vezes se imagina, ela não está restrita aos partidos, às eleições ou aos governantes: está na formulação de políticas públicas, na distribuição de recursos, na garantia de direitos e na participação dos cidadãos nas decisões coletivas.</p>
+  <h3 class="sub">1.2. O que é processo legislativo?</h3>
+  <p class="texto-proc">É o conjunto de procedimentos que orientam a elaboração, a discussão, a alteração e a aprovação das normas jurídicas. No âmbito federal, ocorre principalmente no Congresso Nacional, composto pela Câmara dos Deputados e pelo Senado Federal. É por meio dele que as propostas são debatidas, modificadas, aprovadas ou rejeitadas pelos representantes da população.</p>
+  <h3 class="sub">1.3. O federalismo brasileiro</h3>
+  <p class="texto-proc">O Brasil adota o federalismo como forma de Estado: as competências políticas e administrativas são divididas entre entes federativos que têm autonomia nos limites da Constituição Federal. Assim, as decisões são tomadas em diferentes níveis, considerando tanto os interesses nacionais quanto as necessidades regionais e locais.</p>
+  <div class="fed"><div class="fed-topo">República Federativa do Brasil</div><div class="fed-filhos">
+    <div><b>União</b><span>Âmbito nacional</span></div><div><b>Estados</b><span>26 estados brasileiros</span></div><div><b>Distrito Federal</b><span>Competências próprias</span></div><div><b>Municípios</b><span>Âmbito local</span></div></div>
+    <p>Entes autônomos, sem subordinação hierárquica entre si.</p></div>
+  <h3 class="sub">1.4. Os três Poderes da República</h3>
+  <p class="texto-proc">A Constituição divide o poder do Estado em três Poderes, independentes e harmônicos entre si. Essa organização busca evitar a concentração de poder e garantir mecanismos de controle institucional.</p>
+  ${cartoes([["Poder Executivo", "Administra o Estado, executa as políticas públicas e implementa as leis. No âmbito federal, é chefiado pelo presidente da República."], ["Poder Legislativo", "Elabora as leis e fiscaliza o Poder Executivo. No âmbito federal, é exercido pelo Congresso Nacional."], ["Poder Judiciário", "Resolve conflitos, aplica o Direito e garante o cumprimento das normas constitucionais e legais."]])}
+  <h3 class="sub">1.5. Sistemas eleitorais brasileiros</h3>
+  <p class="texto-proc">O Brasil usa dois sistemas para escolher seus representantes: o majoritário e o proporcional.</p>
+  ${tabela(["", "Majoritário", "Proporcional"], [["Critério", "Vence quem tem mais votos, podendo haver segundo turno para chegar à maioria absoluta (50% dos votos + 1).", "As cadeiras são distribuídas conforme a votação dos partidos e federações e o desempenho dos candidatos."], ["Cargos", "Presidente, governador, prefeito e senador.", "Deputado federal, estadual ou distrital e vereador."]], 560)}
+  <p class="nota" style="max-width:72ch">No sistema proporcional, o voto contribui para definir a representação dos partidos e federações, conforme a legislação eleitoral. <b>Exceção:</b> a cada eleição geral o Senado é renovado alternadamente em um terço ou dois terços das cadeiras, e o senador é eleito por maioria simples, mesmo sem chegar a 50% dos votos.</p>
+  <h3 class="sub">1.6. Como é composto o Congresso Nacional?</h3>
+  <p class="texto-proc">O Legislativo federal é <b>bicameral</b>: formado por duas Casas, que têm legitimidades diferentes. A Câmara representa a população, de forma proporcional. O Senado representa os estados, com o mesmo número de cadeiras para cada um. A ideia é produzir decisões mais estáveis e dar a cada projeto uma segunda revisão, equilibrando interesses distintos. Cada Casa tem três funções principais: <b>fazer leis</b> (inclusive mudar a Constituição), <b>fiscalizar o Executivo</b> e <b>representar a sociedade</b>.</p>
   <div class="casas">
     <div class="casa-card" style="--c:var(--verde-forte)"><h3>Câmara dos Deputados</h3>
-      <ul><li><b>${R.camara.total} deputados federais</b>, que representam o povo.</li><li>Mandato de <b>4 anos</b>; a eleição renova toda a Casa.</li><li>Eleitos pelo sistema <b>proporcional</b>: cada estado tem número de vagas proporcional à população (mínimo de 8 e máximo de 70).</li></ul></div>
+      <ul><li><b>${R.camara.total} deputados federais</b>, que representam o povo.</li><li>Mandato de <b>4 anos</b>; a eleição renova toda a Casa.</li><li>Eleitos pelo sistema <b>proporcional</b>: cada estado tem número de vagas proporcional à população (mínimo de 8 e máximo de 70).</li><li>É onde começa a maioria dos projetos, inclusive as propostas do Executivo e as leis do orçamento. É a Casa que admite a acusação no impeachment.</li></ul></div>
     <div class="casa-card" style="--c:var(--blue)"><h3>Senado Federal</h3>
-      <ul><li><b>${N_SENADO} senadores</b>, 3 por estado e 3 pelo Distrito Federal, que representam os estados.</li><li>Mandato de <b>8 anos</b>.</li><li>Eleição <b>majoritária</b>, com renovação alternada de 1/3 e de 2/3 das vagas a cada 4 anos. Em 2026, foram renovadas 54 vagas (2/3).</li></ul></div>
-  </div>
+      <ul><li><b>${N_SENADO} senadores</b>, 3 por estado e 3 pelo Distrito Federal, que representam os estados.</li><li>Mandato de <b>8 anos</b>, com renovação alternada de 1/3 e de 2/3 das vagas a cada 4 anos. Em 2026, foram renovadas 54 vagas (2/3).</li><li>Eleição <b>majoritária</b>.</li><li>Tem competências próprias: sabatinar autoridades, aprovar tratados, julgar autoridades por crime de responsabilidade e decidir sobre temas fiscais e federativos.</li></ul></div>
+  </div>`)}
 
-  <h2>Do projeto à lei: passo a passo</h2>
-  <p class="texto-proc">Este é o caminho de um projeto de lei ordinária. Cada Casa tem seu regimento interno, mas a Constituição fixa as regras gerais.</p>
-  <ol class="passos">${PASSOS.map(([t,x],i) => `<li class="passo"><span class="n">${i+1}</span><div><h3>${t}</h3><p>${sub(x)}</p></div></li>`).join("")}</ol>
+  ${sec("02", "Comissões parlamentares", `
+  <p class="texto-proc">Conheça os espaços especializados de discussão e deliberação do Legislativo.</p>
+  <h3 class="sub">2.1. O que são as comissões?</h3>
+  <p class="texto-proc">São órgãos formados por deputados ou senadores, responsáveis pela análise especializada dos projetos, pela realização de debates, pela fiscalização e pelo acompanhamento das ações do governo. Permitem examinar cada matéria conforme sua área temática, aprofundando a discussão técnica e política. A composição segue, tanto quanto possível, a proporcionalidade dos partidos e blocos. Nelas se ouvem especialistas e representantes da sociedade civil, e é nelas que a maior parte das negociações acontece antes de o projeto chegar ao plenário.</p>
+  <h3 class="sub">2.2. Tipos de comissão</h3>
+  ${tabela(["Tipo", "Finalidade"], [["Comissões permanentes", "Analisam matérias de áreas temáticas específicas e integram continuamente a estrutura legislativa."], ["Comissões especiais", "Criadas para analisar determinadas matérias ou situações previstas no regimento, como propostas de emenda à Constituição."], ["Comissões parlamentares de inquérito (CPIs)", "Investigam fatos determinados, por prazo certo. Podem convocar testemunhas e requisitar documentos, mas não condenam: seus achados vão aos órgãos de controle."], ["Comissões externas", "Acompanham situações ou cumprem missões específicas fora da sede legislativa."], ["Comissões mistas", "Reúnem deputados e senadores e podem ser permanentes ou temporárias. Exemplo: a Comissão Mista de Planos, Orçamentos Públicos e Fiscalização (CMO), que analisa o orçamento."]], 560)}
+  <h3 class="sub">2.3. Comissões permanentes</h3>
+  <p class="texto-proc">Funcionam de modo contínuo, cada uma com um tema (saúde, educação, economia, segurança pública, meio ambiente, constitucionalidade, agricultura, infraestrutura etc.). Na <b>Câmara</b>, exemplos são a Constituição e Justiça e de Cidadania (CCJC), a Finanças e Tributação (CFT) e a de Educação. No <b>Senado</b>, a de Assuntos Econômicos (CAE), a de Assuntos Sociais (CAS), a de Constituição, Justiça e Cidadania (CCJ) e a de Educação (CE). Veja a lista completa, com os membros, em <a href="#/casas/camara" style="color:var(--blue)">Câmara e Senado</a>.</p>
+  ${nota("<b>Câmara e Senado não são iguais.</b> Na Câmara, as proposições passam obrigatoriamente pela CCJC, que examina a constitucionalidade, e pela Comissão de Finanças e Tributação quando há impacto orçamentário ou financeiro. No Senado, qualquer comissão pode avaliar a constitucionalidade, e a passagem pela CCJ não é obrigatória.")}
+  <h3 class="sub">2.4. Como funciona uma reunião de comissão?</h3>
+  <ol class="passos pequenos">${[["Abertura da reunião", "Verificação do quórum e início dos trabalhos pela presidência."], ["Apresentação do parecer", "O relator apresenta sua análise sobre a proposição."], ["Discussão da matéria", "Os parlamentares apresentam argumentos e posicionamentos."], ["Votação", "Os integrantes deliberam sobre o parecer e, quando cabível, sobre as alterações apresentadas."], ["Resultado", "A matéria segue para a próxima etapa de tramitação, tem a apreciação concluída ou é encaminhada conforme as regras aplicáveis."]].map(([t, x], i) => `<li class="passo"><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${x}</p></div></li>`).join("")}</ol>
+  <h3 class="sub">O papel do relator</h3>
+  <p class="texto-proc">Poucos atores têm tanta influência sobre o resultado quanto o relator. Ao redigir o parecer, ele escolhe quais argumentos valorizar, quais dados considerar e como estruturar o texto final. As consultorias legislativas dão apoio técnico, mas a decisão é política. O relator define o enquadramento do projeto (custo fiscal, impacto regulatório, constitucionalidade ou relevância social) e pode ampliar, reduzir ou reorientar seu alcance, propondo rejeição, aprovação com ajustes ou um substitutivo. Por isso saber quem será o relator é uma etapa decisiva para entender o destino de uma proposta. No Senado, é comum a tramitação ser uma fase de reescrita do texto, com substitutivos extensos e mais aprofundados.</p>
+  <h3 class="sub">2.5. O poder decisório das comissões</h3>
+  <p class="texto-proc">Nem todos os projetos precisam passar pelo Plenário. Determinadas proposições podem ser aprovadas pelas próprias comissões, por meio da apreciação <b>conclusiva</b>, na Câmara, ou <b>terminativa</b>, no Senado, observadas as regras regimentais e a possibilidade de recurso ao Plenário.</p>
+  <h3 class="sub">CPIs e o poder de investigação</h3>
+  <p class="texto-proc">As CPIs, previstas na Constituição, estão entre os instrumentos mais fortes de controle político do Legislativo. Não têm competência para condenar, mas produzem fatos políticos e narrativas públicas, mudam temporariamente a agenda do Congresso, podem reorganizar coalizões e têm efeitos reputacionais e regulatórios que vão além do objeto investigado.</p>`)}
 
-  <h2>Que tipos de norma existem?</h2>
-  <p class="texto-proc">Nem tudo precisa dos mesmos votos. Quanto mais importante o tema, maior a maioria exigida.</p>
+  ${sec("03", "Funcionamento do Plenário", `
+  <p class="texto-proc">Entenda como acontecem os principais debates e decisões parlamentares.</p>
+  <h3 class="sub">3.1. O que é o Plenário?</h3>
+  <p class="texto-proc">É o órgão máximo de deliberação coletiva de cada Casa, em que todos os parlamentares discutem e votam as matérias. Além de votar proposições, é um espaço de debate político, de manifestação dos partidos, de negociação e de fiscalização. Cada Casa tem um único Plenário. Ele filtra com mais rigor o que é votado e costuma seguir a orientação das bancadas; por isso, a construção detalhada dos textos e o diálogo técnico acontecem com mais eficiência nas comissões. Quando já há consenso na comissão, o Plenário tende a funcionar como instância de formalização e publicidade da decisão.</p>
+  <h3 class="sub">3.2. Quem organiza os trabalhos?</h3>
+  ${tabela(["Ator", "Função"], [["Presidente da Casa", "Conduz as sessões, interpreta o Regimento e dirige os trabalhos. Define a pauta (a Ordem do Dia) e decide questões de ordem."], ["Mesa (Mesa Diretora, na Câmara)", "Organiza os trabalhos legislativos e administrativos da Casa. Eleita para mandato de dois anos."], ["Líderes partidários", "Representam suas bancadas e articulam posicionamentos e votações."], ["Líderes do Governo, da Maioria, da Minoria e da Oposição", "Exercem funções de representação e articulação política, conforme a estrutura regimental de cada Casa."], ["Parlamentares", "Apresentam propostas, discutem matérias e participam das deliberações."]], 560)}
+  ${nota("<b>Diferenças entre as Casas.</b> Na Câmara, o <b>Colégio de Líderes</b> é formalizado e negocia as prioridades com a presidência: o peso de cada líder reflete o tamanho da bancada. No Senado, há reuniões de líderes, mas o presidente tem a prerrogativa regimental de elaborar a pauta e convocar sessões extraordinárias sozinho. No Senado, o termo correto é <b>Mesa do Senado</b> (sete senadores titulares: presidente, dois vice-presidentes e quatro secretários, com suplentes); os mesmos titulares formam a <b>Comissão Diretora</b>, que cuida da administração interna.")}
+  <h3 class="sub">3.3. Tipos de sessões plenárias</h3>
+  <ul class="lista-proc">
+    <li><b>Sessões deliberativas ordinárias:</b> destinadas aos debates e votações, conforme a organização regular dos trabalhos.</li>
+    <li><b>Sessões deliberativas extraordinárias:</b> convocadas fora da programação ordinária para deliberar sobre matérias.</li>
+    <li><b>Sessões não deliberativas:</b> destinadas a pronunciamentos e debates, sem votação de matérias legislativas.</li>
+    <li><b>Sessões solenes ou especiais:</b> destinadas a homenagens, comemorações e outras ocasiões institucionais.</li>
+  </ul>
+  <p class="texto-proc">Embora Câmara e Senado funcionem separadamente, há situações em que deputados e senadores se reúnem em <b>sessão conjunta do Congresso Nacional</b>, como na análise de vetos presidenciais e de certas matérias orçamentárias. Nesses casos, vale o Regimento Comum do Congresso Nacional.</p>`)}
+
+  ${sec("04", "O caminho das leis", `
+  <p class="texto-proc">Da apresentação de uma proposta à criação de uma nova lei.</p>
+  <h3 class="sub">4.1. O que é um projeto de lei?</h3>
+  <p class="texto-proc">É uma proposta formal para criar, modificar ou revogar uma norma jurídica. Ao ser apresentado, inicia um processo de análise e deliberação em que o texto pode ser alterado, aprovado ou rejeitado. Além dos parlamentares, outras autoridades, instituições e a própria população podem apresentar projetos, respeitadas as competências e condições da Constituição. A iniciativa popular, mesmo quando não é aprovada nos termos propostos, tem peso simbólico e pode pautar o debate público.</p>
+  <h3 class="sub">4.2. Principais tipos de proposições</h3>
+  <p class="texto-proc">Nem toda proposição legislativa é um projeto de lei. Cada espécie tem requisitos, procedimentos e quóruns próprios.</p>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tipo</th><th>Para que serve</th><th>Quem pode propor</th><th>Como é votada</th><th>Vai à sanção?</th></tr></thead>
-    <tbody>${TIPOS_NORMA.map(l => `<tr>${l.map((x,i) => `<${i?"td":"th scope=\"row\""}>${sub(x)}</${i?"td":"th"}>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <tbody>${TIPOS_NORMA.map(l => `<tr>${l.map((x, i) => `<${i ? "td" : "th scope=\"row\""}>${sub(x)}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <h3 class="sub">4.3. Como um projeto de lei se transforma em lei?</h3>
+  <p class="texto-proc">Este é o caminho de um projeto de lei ordinária. Cada Casa tem seu regimento interno, mas a Constituição fixa as regras gerais. Se a Casa revisora alterar o conteúdo, as mudanças voltam à Casa iniciadora. As PECs não vão à sanção: são promulgadas pelas Mesas da Câmara e do Senado depois de aprovadas.</p>
+  <div class="fluxo">${[["Apresentação do projeto", "Iniciativa legislativa"], ["Distribuição às comissões", "Análise temática e técnica"], ["Deliberação na Casa iniciadora", "Comissões ou Plenário"], ["Análise na Casa revisora", "Câmara ou Senado"], ["Texto aprovado pelas duas Casas", "Encaminhamento ao Executivo"]].map(([t, x]) => `<div class="fx"><b>${t}</b><span>${x}</span></div>`).join('<div class="seta">↓</div>')}<div class="seta">↓</div><div class="fx pres"><b>Presidente da República</b></div>
+    <div class="fx-duplo"><div><div class="fx ok"><b>Sanção</b></div><div class="seta">↓</div><div class="fx ok2"><b>Promulgação</b><span>e publicação da lei</span></div></div><div><div class="fx nao"><b>Veto total ou parcial</b></div><div class="seta">↓</div><div class="fx azul"><b>Congresso Nacional</b><span>mantém ou derruba o veto</span></div></div></div></div>
+  <p class="texto-proc" style="margin-top:20px">Em detalhe:</p>
+  <ol class="passos">${PASSOS.map(([t, x], i) => `<li class="passo"><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${sub(x)}</p></div></li>`).join("")}</ol>
+  <h3 class="sub">4.4. Regimes de tramitação</h3>
+  ${tabela(["Regime", "Característica"], [["Ordinário", "Segue os procedimentos e prazos regulares de tramitação."], ["Prioridade", "Tem preferência em relação às matérias de tramitação ordinária, conforme as regras regimentais."], ["Urgência", "Acelera a apreciação da matéria, permitindo dispensar determinados procedimentos e prazos regimentais."]], 480)}
+  <p class="nota" style="max-width:72ch">Urgência, decisões terminativas em comissão, comissões especiais e destaques em Plenário podem mudar bastante o tempo e os pontos de veto do processo. Por isso, na prática, o acordo político costuma pesar tanto quanto as regras escritas.</p>`)}
 
-  <h2>Quórum em números</h2>
-  <p class="texto-proc">Com as ${R.camara.total} cadeiras da Câmara e as ${N_SENADO} do Senado, estes são os números que aparecem nas votações.</p>
+  ${sec("05", "Instrumentos regimentais", `
+  <p class="texto-proc">A atuação parlamentar não se resume a apresentar e votar projetos. Deputados e senadores têm instrumentos regimentais para modificar propostas, pedir informações, organizar debates e influenciar o ritmo das votações.</p>
+  <h3 class="sub">5.1. Regimento Interno</h3>
+  <p class="texto-proc">É o conjunto de normas que organiza o funcionamento de uma Casa: atribuições dos parlamentares, competências das comissões, procedimentos de votação, direitos das lideranças e regras de condução dos trabalhos. No âmbito federal há três referências:</p>
+  <ul class="lista-proc">
+    <li><b>RICD:</b> Regimento Interno da Câmara dos Deputados.</li>
+    <li><b>RISF:</b> Regimento Interno do Senado Federal.</li>
+    <li><b>RCCN:</b> Regimento Comum do Congresso Nacional.</li>
+  </ul>
+  <h3 class="sub">5.2. Requerimentos</h3>
+  <p class="texto-proc">São instrumentos para solicitar providências, informações ou a adoção de determinados procedimentos.</p>
+  ${tabela(["Tipo de requerimento", "Finalidade"], [["Urgência", "Acelerar a tramitação de uma proposição."], ["Retirada de pauta", "Solicitar a retirada de determinada matéria da pauta."], ["Inversão de pauta", "Alterar a ordem de apreciação das matérias."], ["Adiamento de discussão", "Postergar o debate sobre uma proposição."], ["Adiamento de votação", "Postergar a deliberação de uma matéria."], ["Informação", "Solicitar formalmente informações a autoridades, conforme as regras constitucionais."], ["Audiência pública", "Solicitar debates com especialistas, autoridades ou representantes da sociedade civil sobre um tema ou projeto específico."], ["Verificação de votação", "Solicitar a verificação do resultado de uma votação simbólica, nos termos regimentais."]], 520)}
+  <h3 class="sub">5.3. Emendas e outros instrumentos</h3>
+  <p class="texto-proc">As emendas são proposições acessórias apresentadas para alterar o conteúdo de uma proposição principal durante a tramitação.</p>
+  ${cartoes([["Emenda supressiva", "Retira parte do texto original."], ["Emenda aditiva", "Acrescenta conteúdo ao texto original."], ["Emenda modificativa", "Altera parte do conteúdo sem substituí-lo substancialmente."], ["Emenda substitutiva", "Substitui parte da proposição. Quando altera o conjunto do texto, é chamada de substitutivo."], ["Emenda aglutinativa", "Resulta da combinação de textos, nos casos admitidos pelo regimento."], ["Emenda de redação", "Corrige ortografia e gramática, sem alterar o sentido do texto."]])}
+  <p class="nota" style="max-width:72ch">Existem também as emendas parlamentares ao orçamento, que podem ser acompanhadas no site Central das Emendas.</p>
+  <p class="texto-proc" style="margin-top:18px">Outros instrumentos usados no dia a dia:</p>
+  <ul class="lista-proc">
+    <li><b>Questão de ordem:</b> pergunta ao presidente da Casa ou da comissão sobre a interpretação ou aplicação do regimento, com base em um artigo.</li>
+    <li><b>Pedido de vista:</b> prazo para examinar uma matéria antes de ela ser votada em comissão.</li>
+    <li><b>Voto em separado:</b> manifestação escrita de um integrante da comissão com entendimento próprio sobre a matéria.</li>
+    <li><b>Apensamento:</b> tramitação conjunta de proposições idênticas ou relacionadas.</li>
+    <li><b>Orientação de bancada:</b> indicação do líder do partido sobre como a bancada deve votar.</li>
+    <li><b>Destaque:</b> separa dispositivos ou emendas para votação específica. Permite concordar com o projeto em geral e discordar de determinados trechos.</li>
+  </ul>`)}
+
+  ${sec("06", "Votações no Congresso", `
+  <h3 class="sub">6.1. Tipos de votação</h3>
+  ${cartoes([["Votação simbólica", "A manifestação é coletiva: quem concorda permanece parado e quem discorda se manifesta. A presidência observa e proclama o resultado."], ["Votação nominal", "Os votos são registrados individualmente, o que permite saber como cada parlamentar votou nas votações ostensivas."]])}
+  <h3 class="sub">6.2. Tipos de maioria e quóruns de aprovação</h3>
+  <div class="bars-box"><h4>Quantos votos são necessários?</h4>
+    <div class="bars-2"><div>${barras("Câmara dos Deputados", c, R.camara.total, "var(--verde-forte)")}</div><div>${barras("Senado Federal", s, N_SENADO, "var(--blue)")}</div></div></div>
+  <p class="texto-proc" style="margin-top:18px">Com as ${R.camara.total} cadeiras da Câmara e as ${N_SENADO} do Senado, estes são os números que aparecem nas votações:</p>
   <div class="quorum">${[
-    ["Maioria absoluta","absoluta","Leis complementares e derrubada de veto"],
-    ["Três quintos (3/5)","tresQuintos","Emendas à Constituição"],
-    ["Dois terços (2/3)","doisTercos","Abrir processo de impeachment (Câmara) e condenar (Senado)"],
-    ["Um terço (1/3)","umTerco","Criar uma CPI e propor emenda à Constituição"]
-  ].map(([t,k,u]) => `<div class="q-card"><h3>${t}</h3><div class="q-nums"><span><b>${c[k]}</b> deputados</span><span><b>${s[k]}</b> senadores</span></div><p>${u}</p></div>`).join("")}</div>
+    ["Maioria absoluta", "absoluta", "Leis complementares e derrubada de veto"],
+    ["Três quintos (3/5)", "tresQuintos", "Emendas à Constituição"],
+    ["Dois terços (2/3)", "doisTercos", "Abrir processo de impeachment (Câmara) e condenar (Senado)"],
+    ["Um terço (1/3)", "umTerco", "Criar uma CPI e propor emenda à Constituição"]
+  ].map(([t, k, u]) => `<div class="q-card"><h3>${t}</h3><div class="q-nums"><span><b>${c[k]}</b> deputados</span><span><b>${s[k]}</b> senadores</span></div><p>${u}</p></div>`).join("")}</div>
+  <h3 class="sub">6.3. Como o parlamentar se posiciona</h3>
+  ${cartoes([["Sim", "Posicionamento favorável à matéria submetida à votação.", "sim"], ["Não", "Posicionamento contrário à matéria submetida à votação.", "nao"], ["Abstenção", "Registro de voto sem manifestação favorável ou contrária."], ["Obstrução", "Participação em estratégia regimental que pode afetar o quórum de votação."]])}
+  <p class="texto-proc" style="margin-top:14px">A obstrução não equivale a um voto contrário à matéria, assim como a abstenção não equivale à ausência.</p>`)}
 
   <h2>Além de fazer leis: fiscalização</h2>
   <ul class="lista-proc">
@@ -505,12 +617,13 @@ const processo = () => {
   </ul>
 
   <h2>Glossário</h2>
-  <div class="glos">${GLOSSARIO.map(([t,x]) => `<details><summary>${t}</summary><p>${x}</p></details>`).join("")}</div>
+  <div class="glos">${GLOSSARIO.map(([t, x]) => `<details><summary>${t}</summary><p>${x}</p></details>`).join("")}</div>
 
-  <p class="nota" style="margin-top:28px">Conteúdo informativo e simplificado, com base na Constituição Federal de 1988 (arts. 44 a 69) e nos regimentos internos das duas Casas. Para o texto completo, consulte a
+  <p class="nota" style="margin-top:28px">Conteúdo informativo e simplificado, com base na Constituição Federal de 1988 (arts. 44 a 69), nos regimentos internos das duas Casas e no artigo “A Anatomia do Poder Legislativo: Câmara dos Deputados e Senado Federal” (Liz de Podestá Haje Cunha, Volpatti Advogados, LinkedIn, 23/01/2026). Para o texto completo, consulte a
   <a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" target="_blank" rel="noopener noreferrer" style="color:var(--blue)">Constituição Federal</a>, o site da
   <a href="https://www.camara.leg.br/" target="_blank" rel="noopener noreferrer" style="color:var(--blue)">Câmara dos Deputados</a> e o do
   <a href="https://www.senado.leg.br/" target="_blank" rel="noopener noreferrer" style="color:var(--blue)">Senado Federal</a>.</p>`;
+  view.querySelectorAll(".mod-card").forEach(b => b.onclick = () => document.getElementById("mod-" + b.dataset.mod)?.scrollIntoView({behavior: "smooth", block: "start"}));
 };
 
 // ---------- Câmara e Senado: Mesa Diretora, lideranças e comissões (dados de data/orgaos.js, gerados pelas APIs oficiais) ----------
@@ -540,11 +653,11 @@ function casas(qual){
   const grade = (titulo, itens, ajuda) => itens.length ? `<h3 class="org-sub">${titulo}</h3>${ajuda ? `<p class="nota" style="margin:-6px 0 12px">${ajuda}</p>` : ""}<div class="org-grid">${itens.join("")}</div>` : "";
   const l = d.liderancas;
   view.innerHTML = `<h1>Câmara e Senado</h1>
-  <p class="lead">Quem comanda cada Casa do Congresso: Mesa Diretora, lideranças e comissões permanentes.</p>
+  <p class="lead">Quem comanda cada Casa do Congresso: ${chave === "senado" ? "Mesa do Senado" : "Mesa Diretora"}, lideranças e comissões permanentes.</p>
   <div class="seg abas-casa"><a href="#/casas/camara" class="${chave === "camara" ? "on camara" : ""}">Câmara dos Deputados</a><a href="#/casas/senado" class="${chave === "senado" ? "on senado" : ""}">Senado Federal</a></div>
-  <p class="aviso-org"><b>Composição atual</b> (${esc(ORG.legislatura)}), conforme os dados abertos oficiais de ${esc(ORG.geradoEm)}. A Mesa Diretora, as lideranças e as presidências de comissões devem ser renovadas no início da próxima legislatura, em fevereiro de 2027.</p>
+  <p class="aviso-org"><b>Composição atual</b> (${esc(ORG.legislatura)}), conforme os dados abertos oficiais de ${esc(ORG.geradoEm)}. A Mesa, as lideranças e as presidências de comissões devem ser renovadas no início da próxima legislatura, em fevereiro de 2027.</p>
   <div style="--c:${cor}">
-  <h2>Mesa Diretora</h2>
+  <h2>${chave === "senado" ? "Mesa do Senado" : "Mesa Diretora"}</h2>
   <p class="texto-proc">A Mesa dirige os trabalhos legislativos e a administração da Casa. É eleita pelos próprios parlamentares, para mandato de dois anos, e o presidente da Casa comanda as sessões.</p>
   <div class="org-grid">${d.mesa.map(m => cardPessoa(m.cargo, m)).join("")}</div>
 

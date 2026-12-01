@@ -235,3 +235,38 @@ h1::after{content:"";display:block;width:96px;height:6px;margin-top:10px;backgro
 .com-ver{margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;color:var(--blue)!important;text-decoration:none!important}
 .com-ver:hover{text-decoration:underline!important}
 .org-card.membro{padding:12px 14px}
+
+/* Processo legislativo: módulos, diagramas e quadros */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 8px}
+.mod-card{font:inherit;text-align:left;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px;transition:border-color .15s,background .15s}
+.mod-card:hover,.mod-card:focus-visible{border-color:var(--blue);background:var(--blue-soft)}
+.mod-card small{color:var(--muted);font-size:12px}.mod-card b{font-size:15px;color:var(--text)}
+.modulo{scroll-margin-top:16px}
+.mod-n{display:block;font:400 14px var(--text-font,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--verde-forte);margin-bottom:2px}
+.sub{font-size:17px;margin:26px 0 8px}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:6px 0 4px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.mini h4{margin:0 0 4px;font-size:15px}.mini p{margin:0;font-size:14px;color:var(--muted)}
+.mini.sim{border-top:4px solid var(--verde-forte)}.mini.nao{border-top:4px solid #c0392b}
+.destaque{max-width:72ch;margin:14px 0;padding:14px 16px;background:var(--blue-soft);border-left:4px solid var(--blue);border-radius:10px;font-size:14px}
+.passos.pequenos .passo{padding:12px 16px}
+.fed{border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;max-width:760px}
+.fed-topo{display:inline-block;background:#244b7a;color:#fff;font-weight:700;padding:10px 22px;border-radius:10px;margin-bottom:14px}
+.fed-filhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fed-filhos div{background:#e8eff8;border:1px solid #9fb2c9;border-radius:10px;padding:12px 8px}
+.fed-filhos b{display:block;color:#244b7a}.fed-filhos span{font-size:13px;color:var(--muted)}
+.fed p{margin:14px 0 0;font-size:14px}
+.fluxo{max-width:420px;margin:10px 0;display:grid;gap:0}
+.fx{background:#e8eff8;border:1px solid #9fb2c9;border-radius:10px;padding:10px 14px;text-align:center;display:grid;gap:2px}
+.fx b{color:#244b7a;font-size:14px}.fx span{font-size:12px;color:var(--muted)}
+.fx.pres{background:#244b7a}.fx.pres b{color:#fff}
+.fx.ok{background:#e1eee3;border-color:#7fae88}.fx.ok b{color:#2c6b38}.fx.ok2{background:#e1eee3;border-color:#7fae88}.fx.ok2 b{color:#2c6b38;font-size:13px}
+.fx.nao{background:#f6e4e0;border-color:#c98d84}.fx.nao b{color:#9a3a2c}.fx.azul b{font-size:13px}
+.seta{text-align:center;color:#7f8fa5;line-height:1.5}
+.fx-duplo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bars-box{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.bars-box>h4{margin:0 0 10px;font-size:16px}
+.bars-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.bars-t{margin:0 0 6px;font-size:14px}.bars-t span{color:var(--muted);font-weight:400}
+.bar-l{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
+.bar-f{height:10px;border-radius:6px;background:var(--surface);overflow:hidden;margin-top:3px}.bar-f i{display:block;height:100%;border-radius:6px}
