@@ -132,7 +132,8 @@ def areas(v):
 CATEGORIAS_OCUPACAO = [
     ("Advogado e carreiras jurídicas", ("advog", "promotor", "defensor", "juiz", "procurador", "jurista", "magistrad")),
     ("Médico", ("medic", "oncolog", "oftalmolog", "geriatr", "dermatolog", "cardiolog", "pediatr", "ortoped", "psiquiatr", "ginecolog", "anestesi", "urolog", "neurolog")),
-    ("Outras áreas da saúde", ("enfermeir", "psicolog", "veterin", "farmac", "odont", "dentist", "fisioter", "nutricion", "fonoaudi", "sanitar", "biomedic", "terapeut")),
+    ("Outras áreas da saúde", ("enfermeir", "psicolog", "farmac", "odont", "dentist", "fisioter", "nutricion", "fonoaudi", "sanitar", "biomedic", "terapeut")),
+    ("Veterinário", ("veterin",)),
     ("Empresário e comerciante", ("empresar", "comerci", "empreended", "lojista", "industrial", "proprietari", "ramo", "prestacao de servicos")),
     ("Agropecuária", ("agricult", "pecuar", "agropecuar", "produtor rural", "produtor agro", "fazendeir", "agronom", "agroneg", "rural")),
     ("Professor e educação", ("professor", "pedagog", "educador", "docente", "cursinho", "instrutor", "reitor")),
@@ -148,7 +149,8 @@ CATEGORIAS_OCUPACAO = [
     ("Tecnologia", ("analista de sistemas", "computa", "tecnologia", "programador", "desenvolvedor", "informatica")),
     ("Setor financeiro", ("bancari", "financeiro", "investimento")),
     ("Esporte, arte e cultura", ("atleta", "ator", "atriz", "music", "cantor", "humorista", "artista", "esport", "cineasta", "cultural")),
-    ("Ciência e pesquisa", ("cientista", "historiador", "geograf", "sociolog", "filosof", "pesquisador", "internacionalista", "biolog", "antropolog")),
+    ("Cientista social, historiador e geógrafo", ("cientista", "historiador", "geograf", "sociolog", "filosof", "internacionalista", "antropolog")),
+    ("Biólogo", ("biolog",)),
     ("Assistência social", ("assistente social", "assistencia social", "voluntari")),
     ("Estudante", ("estudante", "bolsista", "estagiari")),
 ]
@@ -158,7 +160,9 @@ def categorias_ocupacao(v):
     t = sem_acento(texto(v)).lower().replace("cientista politico", "cientista")
     if not t or "nao identificada" in t:
         return []
-    achadas = [rot for rot, trechos in CATEGORIAS_OCUPACAO if any(x in t for x in trechos)]
+    # "médico veterinário" é outra profissão: não conta como médico
+    t_med = re.sub(r"medic\w*[- ]+veterin\w*|medicina veterin\w*", "", t)
+    achadas = [rot for rot, trechos in CATEGORIAS_OCUPACAO if any(x in (t_med if rot == "Médico" else t) for x in trechos)]
     return achadas or ["Outras ocupações"]
 
 
