@@ -420,7 +420,7 @@ const sobre = () => view.innerHTML = `<h1>Sobre e metodologia</h1>
   <h2>Sobre nós</h2>
   <div class="texto-sobre">${SOBRE_NOS.map(t => `<p>${esc(t)}</p>`).join("")}</div>
   <h2>Metodologia</h2>
-  <div class="card"><h3>Como um perfil chega ao site</h3><p>Cada perfil é produzido por uma pessoa do grupo, marcado como <b>Feito</b> e conferido por outra pessoa (<b>Revisão</b>). Perfis ainda não revisados aparecem com o selo “Em revisão”. Toda informação tem fonte linkada.</p></div>
+  <div class="card"><h3>Como um perfil chega ao site</h3><p>Os perfis são construídos a partir de critérios objetivos e fontes públicas verificáveis: dados oficiais do TSE, sites da Câmara dos Deputados, do Senado Federal e das Assembleias Legislativas, além de reportagens da imprensa. Informações sem fonte não foram utilizadas.</p><p>Cada perfil foi produzido por um membro da equipe e revisado por outra pessoa.</p></div>
   <h2>Equipe</h2><p class="lead">[a preencher]</p><h2>Contato</h2><p class="lead">[a preencher]</p>`;
 // ---------- Processo legislativo (conteúdo explicativo, baseado na Constituição Federal de 1988, arts. 44 a 69) ----------
 const N_SENADO = 81;
