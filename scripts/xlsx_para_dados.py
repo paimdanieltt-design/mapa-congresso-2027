@@ -241,15 +241,15 @@ def indice_api_camara():
 
 
 def fotos_da_camara(perfis, manifesto):
-    """Para deputados sem foto (link do Drive ausente ou inacessível), tenta a foto oficial na API da Câmara."""
-    faltam = [p for p in perfis if p["casa"].startswith("C") and not (PASTA_FOTOS / f"{p['id']}.jpg").exists()]
+    """Troca a foto de todo deputado pela foto oficial da API da Câmara (padroniza). Sem foto oficial, mantém a do Drive."""
+    faltam = [p for p in perfis if p["casa"].startswith("C") and not oficial_ok(manifesto, p["id"])]
     if not faltam:
         return
     idx = indice_api_camara()
     for p in faltam:
         n, uf = norm(p["nome"]), p["uf"]
         cand = [d for d in idx if d["siglaUf"] == uf and norm(d["nome"]) == n]
-        if not cand:  # todas as palavras do nome da planilha aparecem no nome da API (ex.: "Lindbergh" -> "Lindbergh Farias")
+        if not cand and p.get("situacao") != "Novato":  # palavras do nome da planilha dentro do nome da API (ex.: "Lindbergh" -> "Lindbergh Farias"); novatos só por nome exato
             palavras = set(n.split())
             cand = [d for d in idx if d["siglaUf"] == uf and palavras <= set(norm(d["nome"]).split())]
         if len({d["id"] for d in cand}) != 1:
@@ -261,8 +261,8 @@ def fotos_da_camara(perfis, manifesto):
 
 
 def fotos_do_senado(perfis, manifesto):
-    """Para senadores sem foto local, tenta a foto oficial na API do Senado."""
-    faltam = [p for p in perfis if p["casa"] == "Senado Federal" and not (PASTA_FOTOS / f"{p['id']}.jpg").exists()]
+    """Troca a foto de todo senador pela foto oficial da API do Senado (padroniza). Sem foto oficial, mantém a do Drive."""
+    faltam = [p for p in perfis if p["casa"] == "Senado Federal" and not oficial_ok(manifesto, p["id"])]
     if not faltam:
         return
     idx = indice_api_senado()
@@ -276,6 +276,10 @@ def fotos_do_senado(perfis, manifesto):
         print("  foto do Senado:", p["nome"])
         if salvar_foto(url.replace("http://", "https://"), destino):
             manifesto[p["id"]] = f"senado:{i['CodigoParlamentar']}"
+
+
+def oficial_ok(manifesto, pid):
+    return str(manifesto.get(pid, "")).startswith(("camara:", "senado:"))
 
 
 def ler_aba(ws, cols, casa, eleicao_padrao, vistos, manifesto, baixar):
@@ -304,7 +308,7 @@ def ler_aba(ws, cols, casa, eleicao_padrao, vistos, manifesto, baixar):
         if pronto:
             foto = PASTA_FOTOS / f"{pid}.jpg"
             fid = id_drive(texto(c(r, "foto")))
-            if baixar and fid and (not foto.exists() or manifesto.get(pid) != fid):
+            if baixar and fid and not oficial_ok(manifesto, pid) and (not foto.exists() or manifesto.get(pid) != fid):
                 print("baixando", nome)
                 if baixar_foto(fid, foto):
                     manifesto[pid] = fid
@@ -318,7 +322,6 @@ def ler_aba(ws, cols, casa, eleicao_padrao, vistos, manifesto, baixar):
                 "foto": f"assets/fotos/{pid}.jpg" if foto.exists() else "",
                 "minibio": re.sub(r"\n{3,}", "\n\n", texto(c(r, "minibio"))),
                 "pagina_oficial": oficial[0] if oficial else "",
-                "fontes": urls(c(r, "fontes")),
             })
         elif (PASTA_FOTOS / f"{pid}.jpg").exists():
             p["foto"] = f"assets/fotos/{pid}.jpg"

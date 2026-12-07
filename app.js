@@ -259,7 +259,7 @@ function pintarPerfil(ctx, p, foto, x, y, w){
 function baixarPerfil(botao, p, formato){
   let foto = null; const site = location.protocol.startsWith("http") ? `${location.origin}${location.pathname}#/parlamentar/${p.id}` : "";
   exportarPng(botao, {formato, titulo: p.nome, subtitulo: "Perfil parlamentar · Legislatura 2027–2031",
-    rodape: `Fonte: dados abertos ${p.casa === "Senado Federal" ? "do Senado Federal" : "da Câmara dos Deputados"} e fontes públicas reunidas pelo projeto${site ? `. Fontes completas deste perfil: ${site}` : ". As fontes completas estão no perfil, no site."}`,
+    rodape: `Fonte: dados abertos ${p.casa === "Senado Federal" ? "do Senado Federal" : "da Câmara dos Deputados"} e fontes públicas reunidas pelo projeto${site ? `. Perfil completo: ${site}` : "."}`,
     preparar: async () => { foto = p.foto ? await carregarImagem(p.foto).catch(() => null) : null; },
     pintar: (ctx, x, y, w) => pintarPerfil(ctx, p, foto, x, y, w)});
 }
@@ -346,7 +346,6 @@ function ficha(id){
     ${linha("Redes",(p.redes||[]).map(r=>link(r.url,esc(r.rotulo))).filter(x=>x!=="—").join(" · "))}</dl>
     <h2>Minibiografia</h2>
     <div class="minibio">${p.minibio.split(/\n{2,}/).map(t=>`<p>${esc(t)}</p>`).join("")}</div>
-    <h2>Fontes</h2><ul class="fontes">${(p.fontes||[]).map(f=>`<li>${link(f,esc(f))}</li>`).join("")}</ul>
     ${relacionadas(p)}</div></div>`;
   $("#dl_perfil").onclick = e => baixarPerfil(e.currentTarget, p, "png");
   $("#dl_perfil_pdf").onclick = e => baixarPerfil(e.currentTarget, p, "pdf");
